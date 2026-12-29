@@ -36,7 +36,19 @@ public class Program
 
         // File.WriteAllBytes("../OSCTest.osc", dest);
 
-        headset = DetectHeadset(args.Length > 0 ? int.Parse(args[0]) : 8000);
+        int retryWaitSeconds = 3;
+        while (headset == null)
+        {
+            try
+            {
+                headset = DetectHeadset(args.Length > 0 ? int.Parse(args[0]) : 8000);
+            }
+            catch (XRException e)
+            {
+                EdraLogger.Log($"Failed to find OpenXR extensions. Is your headset connected? Trying again in {retryWaitSeconds} seconds.", LogLevel.WARN);
+                Thread.Sleep(retryWaitSeconds * 1000);
+            }
+        }
 
 
         headset.Initialize();
